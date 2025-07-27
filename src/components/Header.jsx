@@ -1,32 +1,29 @@
-import React from 'react';
-import { FaLeaf, FaBars } from 'react-icons/fa';
+import { useAuth } from '../contexts/AuthContext';
 
-const Header = () => {
+export default function Header() {
+  const { user, logout } = useAuth();
+
   return (
-    <header>
-      <div className="container">
-        <nav className="navbar">
-          <a href="#" className="logo">
-            <FaLeaf className="logo-icon" />
-            <span>FreshTrack</span>
-          </a>
-          <div className="nav-links">
-            <a href="#">Home</a>
-            <a href="#features">Features</a>
-            <a href="#inventory">Inventory</a>
-            <a href="#alerts">Alerts</a>
+    <header className="header-container">
+      <div className="header-content">
+        {/* Logo on the left */}
+        <div className="logo">
+          <i className="fas fa-leaf"></i>
+          <span>SmartShelf</span>
+        </div>
+
+        {/* User profile on the right */}
+        {user && (
+          <div className="user-profile" onClick={logout}>
+            <img 
+              src={user.photoURL} 
+              alt={user.displayName || 'User'} 
+              className="profile-pic"
+              title="Click to logout"
+            />
           </div>
-          <div className="user-profile">
-            <span>Hi, User</span>
-            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User Profile" />
-          </div>
-          <button className="mobile-menu-btn">
-            <FaBars />
-          </button>
-        </nav>
+        )}
       </div>
     </header>
   );
-};
-
-export default Header;
+}
