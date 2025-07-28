@@ -1,3 +1,4 @@
+// src/contexts/AuthContext.jsx
 import { createContext, useContext, useEffect, useState } from 'react';
 import { 
   signInWithPopup, 
@@ -7,54 +8,47 @@ import {
 } from 'firebase/auth';
 import { auth } from '../firebase';
 
-const AuthContext = createContext(null);
+const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  const googleLogin = async () => {
-    try {
-      setError(null);
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      await signInWithPopup(auth, provider);
-    } catch (err) {
-      console.error("Login error:", err);
-      setError(err.message || 'Failed to login with Google');
-    }
-  };
-
-  const logout = async () => {
-    try {
-      setError(null);
-      await signOut(auth);
-    } catch (err) {
-      console.error("Logout error:", err);
-      setError(err.message || 'Failed to logout');
-    }
+  const getFirstLetter = (email) => {
+    if (!email) return 'U';
+    return email.charAt(0).toUpperCase();
   };
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+      if (currentUser) {
+        setUser({
+          ...currentUser,
+          initial: getFirstLetter(currentUser.email),
+          photoURL: currentUser.photoURL
+        });
+      } else {
+        setUser(null);
+      }
       setLoading(false);
     });
     return () => unsubscribe();
   }, []);
 
+  const googleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  };
+
+  const logout = async () => {
+    await signOut(auth);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, error, googleLogin, logout }}>
+    <AuthContext.Provider value={{ user, loading, googleLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
+export const useAuth = () => useContext(AuthContext);

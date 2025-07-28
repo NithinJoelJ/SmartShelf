@@ -1,29 +1,55 @@
 import { useAuth } from '../contexts/AuthContext';
+import userImage from '../assets/user.jpg'; // Importing the static image
 
 export default function Header() {
   const { user, logout } = useAuth();
 
   return (
-    <header className="header-container">
-      <div className="header-content">
-        {/* Logo on the left */}
-        <div className="logo">
-          <i className="fas fa-leaf"></i>
-          <span>SmartShelf</span>
-        </div>
+    <header style={styles.header}>
+      <div style={styles.logo}>SmartShelf</div>
 
-        {/* User profile on the right */}
-        {user && (
-          <div className="user-profile" onClick={logout}>
-            <img 
-              src={user.photoURL} 
-              alt={user.displayName || 'User'} 
-              className="profile-pic"
-              title="Click to logout"
-            />
-          </div>
-        )}
-      </div>
+      {user && (
+        <div
+          style={styles.avatarContainer}
+          onClick={logout}
+          title="Click to logout"
+        >
+          <img
+            src={userImage}
+            alt="User"
+            style={styles.profileAvatar}
+          />
+        </div>
+      )}
     </header>
   );
 }
+
+const styles = {
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '1rem',
+    backgroundColor: 'white',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
+  },
+  logo: {
+    fontSize: '1.5rem',
+    fontWeight: 'bold',
+    color: '#6C63FF'
+  },
+  avatarContainer: {
+    width: '40px',
+    height: '40px',
+    cursor: 'pointer',
+    transition: 'all 0.3s'
+  },
+  profileAvatar: {
+    width: '100%',
+    height: '100%',
+    borderRadius: '50%',
+    objectFit: 'cover',
+    border: '2px solid #6C63FF'
+  }
+};
